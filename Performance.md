@@ -10,7 +10,7 @@ Muuntaja has been built with performance in mind, while still doing everything i
 * unflatten generic functions (like `get-in`)
 * use streaming when possible
 
-The codebase contains the performance test, done using [Criterium](https://github.com/hugoduncan/criterium) under the `perf` Leiningen profile with a 2013 Mackbook pro. Tests are not scientific proof and may contain errors! If you have idea how to test things better, please contact us.
+The codebase contains the performance test, done using [Criterium](https://github.com/hugoduncan/criterium) under the `perf` Leiningen profile with a 2013 Mackbook pro. Tests are not scientific proof and may contain errors. If you have idea how to test things better, please poke us.
 
 ## Results
 
