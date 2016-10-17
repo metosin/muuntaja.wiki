@@ -2,7 +2,7 @@
 
 Muuntaja has been built with performance in mind, while still doing everything in Clojure:
 
-* single middleware for all formats (instead of stacked middleware)
+* single middleware/interceptor for all formats (instead of stacked middleware)
 * no run-time regexps
 * (Java-backed) memoized content negotiation
 * use field access instead of hash-lookups
