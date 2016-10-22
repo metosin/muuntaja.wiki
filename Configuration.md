@@ -55,6 +55,26 @@ As options are just data, vanilla Clojure can be used to modify them. Options ar
 
 ## Examples
 
+### Modifying JSON encodding opts
+
+```clj
+(m/create
+  (-> m/default-options
+      (assoc-in
+        [:formats "application/json" :encoder-opts]
+        {:bigdecimals? true})))
+```
+
+or using helpers:
+
+```clj
+(m/create
+  (-> m/default-options
+      (m/with-encoder-opts 
+        "application/json"
+        {:bigdecimals? true})))
+```
+
 * [ ] modifying JSON encoding options
 * [ ] loose matching on content-type
 * [ ] disabling decoding
