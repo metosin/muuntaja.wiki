@@ -64,4 +64,4 @@ As options are just data, vanilla Clojure can be used to modify them. Options ar
 
 ### Evil Global State
 
-Currently, Cheshire only allows new encoders to be defined via a multimethod. This is bad as multimethods are backed by a [global state] (https://github.com/clojure/clojure/blob/bc186508ab98514780efbbddb002bf6fd2938aee/src/jvm/clojure/lang/MultiFn.java#L58-L68). See [#77]((https://github.com/dakrone/cheshire/issues/77) for details.
+Currently, Cheshire only allows new encoders to be defined via a multimethod. This is bad as multimethods are backed by a [global state] (https://github.com/clojure/clojure/blob/bc186508ab98514780efbbddb002bf6fd2938aee/src/jvm/clojure/lang/MultiFn.java#L58-L68). See [#77](https://github.com/dakrone/cheshire/issues/77) for details.
