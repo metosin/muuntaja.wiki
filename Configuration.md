@@ -55,32 +55,160 @@ As options are just data, vanilla Clojure can be used to modify them. Options ar
 
 ## Examples
 
-### Modifying JSON encodding opts
+### Modifying JSON encoding opts
+
+Easiest way is to add a `:encoder-opts` key to the format with the options
+map as the value.
 
 ```clj
-(m/create
-  (-> m/default-options
-      (assoc-in
-        [:formats "application/json" :encoder-opts]
-        {:bigdecimals? true})))
-```
+(def m
+  (m/create
+    (-> m/default-options
+        (assoc-in
+          [:formats "application/json" :encoder-opts]
+          {:key-fn (comp str/upper-case name)}))))
 
-or using helpers:
+(slurp (m/encode m "application/json" {:kikka 42}))
+;; "{\"KIKKA\":42}"
+```
+       
+Same using helpers:
 
 ```clj
-(m/create
-  (-> m/default-options
-      (m/with-encoder-opts 
-        "application/json"
-        {:bigdecimals? true})))
+(def m
+  (m/create
+    (-> m/default-options
+        (m/with-encoder-opts
+          "application/json"
+          {:key-fn (comp str/upper-case name)}))))
 ```
 
-* [ ] modifying JSON encoding options
-* [ ] loose matching on content-type
-* [ ] disabling decoding
-* [ ] selecting formats
-* [ ] creating a new format
-* [ ] using Streaming JSON or Transit
+### Using selected-formats
+
+Supporting only `application/edn` and `application/transit+json` formats.
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        (update
+          :formats
+          select-keys
+          ["application/edn"
+           "application/transit+json"]))))
+;; clojure.lang.ExceptionInfo Invalid default format application/json 
+```
+
+Ups. That didn't work. The `:default-format` is now illegal. This works:
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        (update
+          :formats
+          select-keys
+          ["application/edn"
+           "application/transit+json"])
+        (assoc :default-format "application/edn"))))
+```
+
+Same using helpers:
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        (m/with-formats
+          ["application/json"
+           "application/edn"]))))
+           
+(:default-format m)
+; "application/edn"  
+```
+
+### Disabling decoding
+
+We have to remove `:decoder` key from all formats.
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        (update :formats #(into 
+                           (empty %) 
+                           (map (fn [[k v]] 
+                                  [k (dissoc v :decoder)]) %))))))
+
+(m/encoder m "application/json")
+;; #object[...]
+
+(m/decoder m "application/json")
+;; nil
+```
+
+Same using helpers:
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        m/with-no-decoding)))
+```
+
+### Using Streaming JSON and Transit encoders
+
+To be used with Ring 1.6.0+, with Pedestal & other streaming libs. We have
+to change the `:encoder` of the given formats:
+
+```clj
+(require '[muuntaja.formats :as formats])
+
+(def m
+  (m/create
+    (-> m/default-options
+        (assoc-in
+          [:formats "application/json" :encoder 0]
+          formats/make-streaming-json-encoder)
+        (assoc-in
+          [:formats "application/transit+json" :encoder 0]
+          (partial formats/make-streaming-transit-encoder :json))
+        (assoc-in
+          [:formats "application/transit+msgpack" :encoder 0]
+          (partial formats/make-streaming-transit-encoder :msgpack)))))
+
+(m/encode m "application/json" {:kikka 2})
+;; <<StreamableResponse>>
+
+(slurp (m/encode m "application/json" {:kikka 2}))
+; "{\"kikka\":2}"
+``` 
+
+### Loose matching on content-type
+
+If, for some reason, you want use the RegExps to match the content-type (like
+`ring-json`, `ring-transit` & `ring-middleware-format` do. We need just to add
+a `:matches` key to format with a regexp as a value. The following procudes loose
+matching like in `ring-middleware-format`:
+
+```clj
+(def m
+  (m/create
+    (-> m/default-options
+        (assoc-in [:formats "application/json" :matches] #"^application/(.+\+)?json$")
+        (assoc-in [:formats "application/edn" :matches] #"^application/(vnd.+)?(x-)?(clojure|edn)$")
+        (assoc-in [:formats "application/msgpack" :matches] #"^application/(vnd.+)?(x-)?msgpack$")
+        (assoc-in [:formats "application/x-yaml" :matches] #"^(application|text)/(vnd.+)?(x-)?yaml$")
+        (assoc-in [:formats "application/transit+json" :matches] #"^application/(vnd.+)?(x-)?transit\+json$")
+        (assoc-in [:formats "application/transit+msgpack" :matches] #"^application/(vnd.+)?(x-)?transit\+msgpack$"))))
+
+((:negotiate-content-type m) "application/vnd.foobar+json; charset=utf-8")
+;; #muuntaja.core.FormatAndCharset{:format "application/json", :charset "utf-8"}
+```
+
+### Creating a new format
+
+...
 
 ### Evil Global State
 
