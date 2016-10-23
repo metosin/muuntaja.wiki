@@ -33,21 +33,21 @@ Clients can override format options with providing `:decoder-opts` or `:encoder-
 ```clj
 (require '[muuntaja.formats :as formats])
 (require '[clojure.string :as str])
-(require '[muuntaja.core :as m])
+(require '[muuntaja.core :as muuntaja])
 
 (def streaming-upper-case-json-format
  {:decoder [formats/make-json-decoder {:keywords? false, :key-fn str/upper-case}]
   :encoder [formats/make-streaming-json-encoder]})
 
 (def m 
-  (m/create
+  (muuntaja/create
     (-> m/default-options
         (assoc-in 
           [:formats "application/upper-json"] 
           streaming-upper-case-json-format))))
 
 (->> {:kikka 42}
-     (m/encode m "application/json")
-     (m/decode m "application/upper-json"))
+     (muuntaja/encode m "application/json")
+     (muuntaja/decode m "application/upper-json"))
 ; {"KIKKA" 42}
 ```
