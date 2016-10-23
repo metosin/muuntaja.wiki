@@ -3,27 +3,27 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 ## Examples
 
 ```clj
-(require '[muuntaja.core :as m])
+(require '[muuntaja.core :as muuntaja])
 
 ;; with defaults
-(def m (m/create))
+(def m (muuntaja/create))
 
 ;; with a muuntaja as prototype (no-op)
-(m/create m)
+(muuntaja/create m)
 
 ;; with default options (same features, different instance)
-(m/create m/default-options)
+(muuntaja/create muuntaja/default-options)
 ```
 
 ## Default options
 
 ```clj
-{:extract-content-type-fn extract-content-type-ring
- :extract-accept-charset-fn extract-accept-charset-ring
- :extract-accept-fn extract-accept-ring
+{:extract-content-type-fn muuntaja/extract-content-type-ring
+ :extract-accept-charset-fn muuntaja/extract-accept-charset-ring
+ :extract-accept-fn muuntaja/extract-accept-ring
 
  :decode? (constantly true)
- :encode? encode-collections-with-override
+ :encode? muuntaja/encode-collections-with-override
 
  :default-charset "utf-8"
  :charsets #{"utf-8"}
@@ -62,25 +62,27 @@ map as the value.
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
+  (muuntaja/create
+    (-> muuntaja/default-options
         (assoc-in
           [:formats "application/json" :encoder-opts]
-          {:key-fn (comp str/upper-case name)}))))
+          {:key-fn #(.toUpperCase (name %))}))))
 
-(slurp (m/encode m "application/json" {:kikka 42}))
+(slurp (muuntaja/encode m "application/json" {:kikka 42}))
 ;; "{\"KIKKA\":42}"
 ```
        
 Same using helpers:
 
 ```clj
+(require '[muuntaja.options :as options])
+
 (def m
-  (m/create
-    (-> m/default-options
-        (m/with-encoder-opts
+  (muuntaja/create
+    (-> muuntaja/default-options
+        (options/encoder-opts
           "application/json"
-          {:key-fn (comp str/upper-case name)}))))
+          {:key-fn  #(.toUpperCase (name %))}))))
 ```
 
 ### Using only selected formats
@@ -89,8 +91,8 @@ Supporting only `application/edn` and `application/transit+json` formats.
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
+  (muuntaja/create
+    (-> muuntaja/default-options
         (update
           :formats
           select-keys
@@ -103,8 +105,8 @@ Ups. That didn't work. The `:default-format` is now illegal. This works:
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
+  (muuntaja/create
+    (-> muuntaja/default-options
         (update
           :formats
           select-keys
@@ -117,9 +119,9 @@ Same using helpers:
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
-        (m/with-formats
+  (muuntaja/create
+    (-> muuntaja/default-options
+        (options/formats
           ["application/json"
            "application/edn"]))))
            
@@ -133,17 +135,17 @@ We have to remove `:decoder` key from all formats.
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
-        (update :formats #(into 
-                           (empty %) 
-                           (map (fn [[k v]] 
+  (muuntaja/create
+    (-> muuntaja/default-options
+        (update :formats #(into
+                           (empty %)
+                           (map (fn [[k v]]
                                   [k (dissoc v :decoder)]) %))))))
 
-(m/encoder m "application/json")
+(muuntaja/encoder m "application/json")
 ;; #object[...]
 
-(m/decoder m "application/json")
+(muuntaja/decoder m "application/json")
 ;; nil
 ```
 
@@ -151,9 +153,9 @@ Same using helpers:
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
-        m/with-no-decoding)))
+  (muuntaja/create
+    (-> muuntaja/default-options
+        options/no-decoding)))
 ```
 
 ### Using Streaming JSON and Transit encoders
@@ -165,8 +167,8 @@ to change the `:encoder` of the given formats:
 (require '[muuntaja.formats :as formats])
 
 (def m
-  (m/create
-    (-> m/default-options
+  (muuntaja/create
+    (-> muuntaja/default-options
         (assoc-in
           [:formats "application/json" :encoder 0]
           formats/make-streaming-json-encoder)
@@ -177,10 +179,10 @@ to change the `:encoder` of the given formats:
           [:formats "application/transit+msgpack" :encoder 0]
           (partial formats/make-streaming-transit-encoder :msgpack)))))
 
-(m/encode m "application/json" {:kikka 2})
+(muuntaja/encode m "application/json" {:kikka 2})
 ;; <<StreamableResponse>>
 
-(slurp (m/encode m "application/json" {:kikka 2}))
+(slurp (muuntaja/encode m "application/json" {:kikka 2}))
 ; "{\"kikka\":2}"
 ``` 
 
@@ -193,8 +195,8 @@ matching like in `ring-middleware-format`:
 
 ```clj
 (def m
-  (m/create
-    (-> m/default-options
+  (muuntaja/create
+    (-> muuntaja/default-options
         (assoc-in [:formats "application/json" :matches] #"^application/(.+\+)?json$")
         (assoc-in [:formats "application/edn" :matches] #"^application/(vnd.+)?(x-)?(clojure|edn)$")
         (assoc-in [:formats "application/msgpack" :matches] #"^application/(vnd.+)?(x-)?msgpack$")
