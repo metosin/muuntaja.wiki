@@ -4,6 +4,7 @@ Muuntaja has been built with performance in mind, while still doing everything i
 
 * single middleware/interceptor for all formats (instead of stacked middleware)
 * no run-time regexps
+* no dynamic bindings
 * (Java-backed) memoized content negotiation
 * use field access instead of hash-lookups
 * keep all core functions small enough to enable JVM Inlining
