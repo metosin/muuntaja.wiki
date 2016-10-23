@@ -1,6 +1,6 @@
 Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be defined via options. Muuntaja is created with `muuntaja.core/create` function. It takes either an existing Muuntaja instance, options-map or nothing as a parameter.
 
-### Examples
+## Examples
 
 ```clj
 (require '[muuntaja.core :as m])
@@ -8,14 +8,14 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 ;; with defaults
 (def m (m/create))
 
-;; with a muuntaja as prototype
-(assert (= m (m/create m)))
+;; with a muuntaja as prototype (no-op)
+(m/create m)
 
 ;; with default options (same features, different instance)
-(assert (not= m (m/create m/default-options)))
+(m/create m/default-options)
 ```
 
-### Default options
+## Default options
 
 ```clj
 {:extract-content-type-fn extract-content-type-ring
@@ -51,7 +51,7 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 
 ## Custom options
 
-As options are just data, vanilla Clojure can be used to modify them. Options are sanity checked at creation time, producing (human readable) errors. There are also few helpers for the common-case option transformations in `muuntaja.core`: `transform-format-options`, `no-decoding`, `no-encoding`, `no-protocol-encoding`, `with-decoder-opts`, `with-encoder-opts` and `with-formats`. See [docs](http://metosin.github.com/muuntaja) for details.
+As options are just data, normal Clojure functions can be used to modify them. Options are sanity checked at creation time. There are also few helpers for the common-case option transformations in `muuntaja.core`: `transform-format-options`, `with-no-decoding`, `with-no-encoding`, `with-no-protocol-encoding`, `with-decoder-opts`, `with-encoder-opts` and `with-formats`. See [docs](http://metosin.github.com/muuntaja) for details.
 
 ## Examples
 
@@ -83,7 +83,7 @@ Same using helpers:
           {:key-fn (comp str/upper-case name)}))))
 ```
 
-### Using selected-formats
+### Using only selected formats
 
 Supporting only `application/edn` and `application/transit+json` formats.
 
@@ -208,7 +208,7 @@ matching like in `ring-middleware-format`:
 
 ### Creating a new format
 
-...
+See [[Creating new formats]].
 
 ### Evil Global State
 
