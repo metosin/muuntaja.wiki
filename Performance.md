@@ -44,9 +44,9 @@ There is also a new low-level JSON encoder (in `muuntaja.json`) directly on top 
 (defrecord Hello [^String name]
   formats/EncodeJson
   (encode-json [_]
-    (byte-stream
-      (str (doto (json/object)
-             (.put "hello" name))))))
+    (json/byte-stream
+      (doto (json/object)
+        (.put "hello" name)))))
 ```
 
 ## TODO
