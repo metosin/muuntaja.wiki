@@ -3,8 +3,8 @@
 Muuntaja has been built with performance in mind, while still doing everything in Clojure:
 
 * single middleware/interceptor for all formats (instead of stacked middleware)
-* no run-time regexps
-* no dynamic bindings
+* avoid run-time regexps
+* avoid dynamic bindings
 * (Java-backed) memoized content negotiation
 * use field access instead of hash-lookups
 * keep all core functions small enough to enable JVM Inlining
@@ -43,10 +43,11 @@ There is also a new low-level JSON encoder (in `muuntaja.json`) directly on top 
 
 (defrecord Hello [^String name]
   formats/EncodeJson
-  (encode-json [_]
+  (encode-json [_ charset]
     (json/byte-stream
       (doto (json/object)
-        (.put "hello" name)))))
+        (.put "hello" name))
+      charset)))
 ```
 
 ## TODO
