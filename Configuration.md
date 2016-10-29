@@ -51,40 +51,29 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 
 ## Custom options
 
-As options are just data, normal Clojure functions can be used to modify them. Options are sanity checked at creation time. There are also few helpers for the common-case option transformations in `muuntaja.options`: `transform-format-options`, `no-decoding`, `no-encoding`, `no-protocol-encoding`, `decoder-opts`, `encoder-opts` and `formats`. See [docs](http://metosin.github.com/muuntaja) for details.
+As options are just data, normal Clojure functions can be used to modify them. Options are sanity checked at creation time. There are also the following helpers in the `muuntaja.core`:
+
+* `select-formats`: takes a sequence of formats selecting them and setting the first one as default format.
+* `transform-formats` takes an 2-arity function [format, format-options], which returns new format-options for that format. Returning `nil` removes that format. Called for all registered formats.
 
 ## Examples
 
 ### Modifying JSON encoding opts
 
-Easiest way is to add a `:encoder-opts` key to the format with the options
-map as the value.
+Easiest way is to add a `:encoder-opts` key to the format with the options map as the value.
 
 ```clj
 (def m
   (muuntaja/create
-    (-> muuntaja/default-options
-        (assoc-in
-          [:formats "application/json" :encoder-opts]
-          {:key-fn #(.toUpperCase (name %))}))))
+    (assoc-in
+      muuntaja/default-options
+      [:formats "application/json" :encoder-opts]
+      {:key-fn #(.toUpperCase (name %))})))
 
 (slurp (muuntaja/encode m "application/json" {:kikka 42}))
 ;; "{\"KIKKA\":42}"
 ```
        
-Same using helpers:
-
-```clj
-(require '[muuntaja.options :as options])
-
-(def m
-  (muuntaja/create
-    (-> muuntaja/default-options
-        (options/encoder-opts
-          "application/json"
-          {:key-fn  #(.toUpperCase (name %))}))))
-```
-
 ### Using only selected formats
 
 Supporting only `application/edn` and `application/transit+json` formats.
@@ -115,15 +104,15 @@ Ups. That didn't work. The `:default-format` is now illegal. This works:
         (assoc :default-format "application/edn"))))
 ```
 
-Same using helpers:
+Same with `select-formats`:
 
 ```clj
 (def m
   (muuntaja/create
-    (-> muuntaja/default-options
-        (options/formats
-          ["application/json"
-           "application/edn"]))))
+    (muuntaja/select-formats
+      muuntaja/default-options
+      ["application/json"
+       "application/edn"])))
            
 (:default-format m)
 ; "application/edn"  
@@ -136,11 +125,13 @@ We have to remove `:decoder` key from all formats.
 ```clj
 (def m
   (muuntaja/create
-    (-> muuntaja/default-options
-        (update :formats #(into
-                           (empty %)
-                           (map (fn [[k v]]
-                                  [k (dissoc v :decoder)]) %))))))
+    (update 
+      muuntaja/default-options
+      :formats 
+      #(into
+        (empty %)
+        (map (fn [[k v]]
+               [k (dissoc v :decoder)]) %)))))
 
 (muuntaja/encoder m "application/json")
 ;; #object[...]
@@ -149,13 +140,14 @@ We have to remove `:decoder` key from all formats.
 ;; nil
 ```
 
-Same using helpers:
+Same with `transform-formats`:
 
 ```clj
 (def m
   (muuntaja/create
-    (-> muuntaja/default-options
-        options/no-decoding)))
+    (muuntaja/transform-formats
+      muuntaja/default-options
+      #(dissoc %2 :encoder))))
 ```
 
 ### Using Streaming JSON and Transit encoders
@@ -214,4 +206,4 @@ See [[Creating new formats]].
 
 ### Evil Global State
 
-Currently, Cheshire only allows new encoders to be defined via a multimethod. This is bad as multimethods are backed by a [global state] (https://github.com/clojure/clojure/blob/bc186508ab98514780efbbddb002bf6fd2938aee/src/jvm/clojure/lang/MultiFn.java#L58-L68). See [#77](https://github.com/dakrone/cheshire/issues/77) for details.
+Currently, `cheshire` & `clojure-msgpack` allow new type encoders to be defined via Clojure protocol extension. Importing a random namespace might alter these extensions, breaking everything.

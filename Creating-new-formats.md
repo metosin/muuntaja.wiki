@@ -39,12 +39,12 @@ Clients can override format options with providing `:decoder-opts` or `:encoder-
  {:decoder [formats/make-json-decoder {:keywords? false, :key-fn str/upper-case}]
   :encoder [formats/make-streaming-json-encoder]})
 
-(def m 
+(def m
   (muuntaja/create
-    (-> m/default-options
-        (assoc-in 
-          [:formats "application/upper-json"] 
-          streaming-upper-case-json-format))))
+    (assoc-in
+      muuntaja/default-options
+      [:formats "application/upper-json"]
+      streaming-upper-case-json-format)))
 
 (->> {:kikka 42}
      (muuntaja/encode m "application/json")
