@@ -15,17 +15,20 @@ The codebase contains the performance test, done using [Criterium](https://githu
 
 ## Results
 
-Muuntaja is tested against the current common ring-based formatters: `ring-middleware-format`, `ring-json` and `ring-transit`. It's fastest in [all tests](https://github.com/metosin/muuntaja/blob/master/test/muuntaja/core_perf_test.clj).
+Muuntaja is tested against the current common ring-based formatters. It's fastest in [all tests](https://github.com/metosin/muuntaja/blob/master/test/muuntaja/core_perf_test.clj).
 
-* both `ring-json` & `ring-transit` provide good performance, but only provide a single format. Stacking these separate middleware  makes the pipeline slower.
-* tested against `ring-middleware-format`:
-  * with 1k JSON messages, Muuntaja is 10x faster
-  * with 100k JSON, Muuntaja it still 2x faster.
+* `[ring/ring-json "0.4.0"]` & `[ring-transit "0.1.6"]`
+  * provide ok performance by default, but only provide a single format. Stacking these separate middleware makes the pipeline slower.
+  * with small messages, Muuntaja is much faster.
+* `[ring-middleware-format "0.7.0"]`
+  * has really bad defaults: with 1K JSON, muuntaja is 12x faster. Even with 100k JSON, still 2x faster
+  * with tuned options, Muuntaja is still 2-3x faster with small messages
 
 writing directly to stream provides better perf, but it's not on by default (waiting for Ring 1.6.0 to finalize)
 
 ### JSON
 ![perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-json-relative.png)
+![perf-json-relative2](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-json-relative2.png)
 ![perf-json](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-json.png)
 
 ## Transit
@@ -36,7 +39,7 @@ writing directly to stream provides better perf, but it's not on by default (wai
 
 To enable hand-crafted responses, encode `Records` that satisfy the `:encode-protocol` defined for the given format (in the options) and write the encoding function yourself.
 
-There is also a new low-level JSON encoder (in `muuntaja.json`) directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind). It can emit JSON up to 5x faster than `[cheshire "5.6.3"]`.
+There is also a new low-level JSON encoder (in `muuntaja.json`) directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind). It can emit small JSON up to 5x faster than `[cheshire "5.6.3"]`.
 
 ```clj
 (require '[muuntaja.json :as json])
