@@ -206,4 +206,8 @@ See [[Creating new formats]].
 
 ### Evil Global State
 
-Currently, `cheshire` & `clojure-msgpack` allow new type encoders to be defined via Clojure protocol extension. Importing a random namespace might alter these extensions, breaking everything.
+Currently, both `cheshire` & `clojure-msgpack` allow new type encoders to be defined via Clojure protocol extension. Importing a random namespace might alter these extensions, potentially breaking things. Also, if multiple namespaces define different implementations to same classes, the ordering of the imports matters.
+
+TODO: Make these also explicit via options.
+
+* https://github.com/dakrone/cheshire/issues/77
