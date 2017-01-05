@@ -13,11 +13,11 @@ Format maps can the following optional keys:
 To allow easier customization of the formats on the client side, function generators can be used instead of plain functions. Function generators have a [Duct](https://github.com/duct-framework/duct)/[Reagent](https://github.com/reagent-project/reagent)-style vector presentations with the generator function & optionally the default opts for it.
 
 ```clj
-{:decoder [formats/make-json-decoder]}
-;; => (formats/make-json-decoder {})
+{:decoder [json-format/make-json-decoder]}
+;; => (json-format/make-json-decoder {})
 
 {:decoder [formats/make-json-decoder {:key-fn true}]}
-;; => (formats/make-json-decoder {:key-fn true})
+;; => (json-format/make-json-decoder {:key-fn true})
 ```
 
 Clients can override format options with providing `:decoder-opts` or `:encoder-opts`. These get merged over the default opts.
@@ -25,19 +25,19 @@ Clients can override format options with providing `:decoder-opts` or `:encoder-
 ```clj
 {:decoder [formats/make-json-decoder {:key-fn true}]
  :decoder-opts {:bigdecimals? true}
-;; => (formats/make-json-decoder {:key-fn true, :bigdecimals? true})
+;; => (json-format/make-json-decoder {:key-fn true, :bigdecimals? true})
 ```
 
 ## Example of a new format
 
 ```clj
-(require '[muuntaja.formats :as formats])
+(require '[muuntaja.format.json :as json-format])
 (require '[clojure.string :as str])
 (require '[muuntaja.core :as muuntaja])
 
 (def streaming-upper-case-json-format
- {:decoder [formats/make-json-decoder {:keywords? false, :key-fn str/upper-case}]
-  :encoder [formats/make-streaming-json-encoder]})
+ {:decoder [json-format/make-json-decoder {:keywords? false, :key-fn str/upper-case}]
+  :encoder [json-format/make-streaming-json-encoder]})
 
 (def m
   (muuntaja/create

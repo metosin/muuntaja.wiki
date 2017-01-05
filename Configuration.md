@@ -18,12 +18,11 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 ## Default options
 
 ```clj
-{:extract-content-type-fn muuntaja/extract-content-type-ring
- :extract-accept-charset-fn muuntaja/extract-accept-charset-ring
- :extract-accept-fn muuntaja/extract-accept-ring
-
- :decode? (constantly true)
- :encode? muuntaja/encode-collections-with-override
+{:http {:extract-content-type extract-content-type-ring
+        :extract-accept-charset extract-accept-charset-ring
+        :extract-accept extract-accept-ring
+        :decode-request-body? (constantly true)
+        :encode-reseponse-body? encode-collections-with-override}
 
  :default-charset "utf-8"
  :charsets muuntaja/available-charsets
@@ -73,7 +72,7 @@ Easiest way is to add a `:encoder-opts` key to the format with the options map a
 (slurp (muuntaja/encode m "application/json" {:kikka 42}))
 ;; "{\"KIKKA\":42}"
 ```
-       
+
 ### Using only selected formats
 
 Supporting only `application/edn` and `application/transit+json` formats.
@@ -87,7 +86,7 @@ Supporting only `application/edn` and `application/transit+json` formats.
           select-keys
           ["application/edn"
            "application/transit+json"]))))
-;; clojure.lang.ExceptionInfo Invalid default format application/json 
+;; clojure.lang.ExceptionInfo Invalid default format application/json
 ```
 
 Ups. That didn't work. The `:default-format` is now illegal. This works:
@@ -113,9 +112,9 @@ Same with `select-formats`:
       muuntaja/default-options
       ["application/json"
        "application/edn"])))
-           
+
 (:default-format m)
-; "application/edn"  
+; "application/edn"
 ```
 
 ### Disabling decoding
@@ -125,9 +124,9 @@ We have to remove `:decoder` key from all formats.
 ```clj
 (def m
   (muuntaja/create
-    (update 
+    (update
       muuntaja/default-options
-      :formats 
+      :formats
       #(into
         (empty %)
         (map (fn [[k v]]
@@ -156,27 +155,28 @@ To be used with Ring 1.6.0+, with Pedestal & other streaming libs. We have
 to change the `:encoder` of the given formats:
 
 ```clj
-(require '[muuntaja.formats :as formats])
+(require '[muuntaja.format.json :as json-format])
+(require '[muuntaja.format.transit :as transit-format])
 
 (def m
   (muuntaja/create
     (-> muuntaja/default-options
         (assoc-in
           [:formats "application/json" :encoder 0]
-          formats/make-streaming-json-encoder)
+          json-format/make-streaming-json-encoder)
         (assoc-in
           [:formats "application/transit+json" :encoder 0]
-          (partial formats/make-streaming-transit-encoder :json))
+          (partial transit-format/make-streaming-transit-encoder :json))
         (assoc-in
           [:formats "application/transit+msgpack" :encoder 0]
-          (partial formats/make-streaming-transit-encoder :msgpack)))))
+          (partial transit-format/make-streaming-transit-encoder :msgpack)))))
 
 (muuntaja/encode m "application/json" {:kikka 2})
 ;; <<StreamableResponse>>
 
 (slurp (muuntaja/encode m "application/json" {:kikka 2}))
 ; "{\"kikka\":2}"
-``` 
+```
 
 ### Loose matching on content-type
 
