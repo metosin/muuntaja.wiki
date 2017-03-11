@@ -34,12 +34,6 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
            "application/edn" {:decoder [formats/make-edn-decoder]
                               :encoder [formats/make-edn-encoder]
                               :encode-protocol [formats/EncodeEdn formats/encode-edn]}
-           "application/msgpack" {:decoder [formats/make-msgpack-decoder {:keywords? true}]
-                                  :encoder [formats/make-msgpack-encoder]
-                                  :encode-protocol [formats/EncodeMsgpack formats/encode-msgpack]}
-           "application/x-yaml" {:decoder [formats/make-yaml-decoder {:keywords true}]
-                                 :encoder [formats/make-yaml-encoder]
-                                 :encode-protocol [formats/EncodeYaml formats/encode-yaml]}
            "application/transit+json" {:decoder [(partial formats/make-transit-decoder :json)]
                                        :encoder [(partial formats/make-transit-encoder :json)]
                                        :encode-protocol [formats/EncodeTransitJson formats/encode-transit-json]}
@@ -191,8 +185,8 @@ matching like in `ring-middleware-format`:
     (-> muuntaja/default-options
         (assoc-in [:formats "application/json" :matches] #"^application/(.+\+)?json$")
         (assoc-in [:formats "application/edn" :matches] #"^application/(vnd.+)?(x-)?(clojure|edn)$")
-        (assoc-in [:formats "application/msgpack" :matches] #"^application/(vnd.+)?(x-)?msgpack$")
-        (assoc-in [:formats "application/x-yaml" :matches] #"^(application|text)/(vnd.+)?(x-)?yaml$")
+        #_(assoc-in [:formats "application/msgpack" :matches] #"^application/(vnd.+)?(x-)?msgpack$")
+        #_(assoc-in [:formats "application/x-yaml" :matches] #"^(application|text)/(vnd.+)?(x-)?yaml$")
         (assoc-in [:formats "application/transit+json" :matches] #"^application/(vnd.+)?(x-)?transit\+json$")
         (assoc-in [:formats "application/transit+msgpack" :matches] #"^application/(vnd.+)?(x-)?transit\+msgpack$"))))
 
@@ -204,10 +198,10 @@ matching like in `ring-middleware-format`:
 
 See [[Creating new formats]].
 
-### Evil Global State
+### Implicit configuration
 
-Currently, both `cheshire` & `clojure-msgpack` allow new type encoders to be defined via Clojure protocol extension. Importing a random namespace might alter these extensions, potentially breaking things. Also, if multiple namespaces define different implementations to same classes, the ordering of the imports matters.
+Currently, both `cheshire` & `clojure-msgpack` allow new type encoders to be defined via Clojure protocol extensions. Importing a namespace could bring new type mappings or override existings without a warning, potentially breaking things. Ordering of the imports should not matter!
 
-TODO: Make these also explicit via options.
+TODO: Make all options explicit.
 
-* https://github.com/dakrone/cheshire/issues/77
+* See: https://github.com/dakrone/cheshire/issues/77
