@@ -17,7 +17,7 @@ The codebase contains the performance test, done using [Criterium](https://githu
 
 **NOTE:** Tests are not scientific proof and may contain errors. If you have idea how to test things better, please poke us.
 
-## Results
+## Middleware
 
 Muuntaja is tested against the current common ring-based formatters. It's fastest in [all tests](https://github.com/metosin/muuntaja/blob/master/test/muuntaja/core_perf_test.clj).
 
@@ -45,6 +45,19 @@ writing directly to stream provides similar perf, and it's not on by default (wa
 ## Transit
 ![perf-transit](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-transit.png)
 ![perf-transit-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-transit-relative.png)
+
+## Interceptors
+
+Pedestal:
+ * `io.pedestal.http.content-negotiation/negotiate-content` for content negotiation
+ * `io.pedestal.http.body-params/body-params` for decoding request body
+ * `io.pedestal.http/json-body`, `io.pedestal.http/transit-json-body` etc. to encode responses
+
+Muuntaja:
+  * https://github.com/metosin/muuntaja/blob/master/src/clj/muuntaja/interceptor.clj
+
+![interceptor-perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json.png)
+![interceptor-perf-json-relative2](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json-relative.png)
 
 ## Hand-crafted encoding
 
