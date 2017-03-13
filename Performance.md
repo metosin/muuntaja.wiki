@@ -50,14 +50,17 @@ writing directly to stream provides similar perf, and it's not on by default (wa
 
 Pedestal:
  * `io.pedestal.http.content-negotiation/negotiate-content` for content negotiation
- * `io.pedestal.http.body-params/body-params` for decoding request body
+ * `io.pedestal.http.body-params/body-params` for decoding the request body
  * `io.pedestal.http/json-body`, `io.pedestal.http/transit-json-body` etc. to encode responses
 
 Muuntaja:
-  * https://github.com/metosin/muuntaja/blob/master/src/clj/muuntaja/interceptor.clj
+ * `muuntaja.interceptor/format-negotiate` for content negotiation
+ * `muuntaja.interceptor/format-request` for decoding request body
+ * `muuntaja.interceptor/format-response` to encode responses
+ * `muuntaja.interceptor/format` all on one step
 
-![interceptor-perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json.png)
 ![interceptor-perf-json-relative2](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json-relative.png)
+![interceptor-perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json.png)
 
 ## Hand-crafted encoding
 
