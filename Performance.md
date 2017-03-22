@@ -5,10 +5,11 @@ Muuntaja has been built with performance in mind, while still doing mostly every
 * single middleware/interceptor for all formats (instead of stacked middleware)
 * avoid run-time regexps
 * avoid dynamic bindings
+* avoid Clojure destructuring
 * (Java-backed) memoized content negotiation
 * use field access instead of hash-lookups
 * keep all core functions small enough to enable JVM Inlining
-* unflatten generic functions (like `get-in`)
+* unroll generic functions (like `get-in`)
 * use streaming when possible
 
 Muuntaja also ships with a custom JSON encoder/decoder, directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind), which is much faster than Cheshire on all tests. By default, Cheshire is used.
