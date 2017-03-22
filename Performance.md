@@ -12,7 +12,7 @@ Muuntaja has been built with performance in mind, while still doing mostly every
 * unroll generic functions (like `get-in`)
 * use streaming when possible
 
-Muuntaja also ships with a custom JSON encoder/decoder, directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind), which is much faster than Cheshire on all tests. By default, Cheshire is used.
+Muuntaja also ships with a custom JSON encoder/decoder, directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind), which is much faster than Cheshire, encoding is up to 4x faster. Not battle tested, so by default - Cheshire is used.
 
 The codebase contains the performance test, done using [Criterium](https://github.com/hugoduncan/criterium) under the `perf` Leiningen profile with a 2013 Mackbook pro.
 
