@@ -93,5 +93,3 @@ can be written as:
 Now you can add your own exception-handling mw between the `wrap-format-request` and `wrap-format-response`. It sees the request exceptions and it's results are written with the response formatter.
 
 See example of real-life use from [compojure-api](https://github.com/metosin/compojure-api/blob/master/src/compojure/api/middleware.clj). It also uses the `mw/wrap-params` to merge the `:body-params` into `:params` to allow compojure destucturing syntax.
-
-**: if you want to merge the `:body-params` into `:params`, add `mw/wrap-params` 
