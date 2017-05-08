@@ -66,10 +66,7 @@ As previous, but with custom Transit options and a standalone Muuntaja.
 ;  :muuntaja/format "application/transit+json",
 ;  :headers {"Content-Type" "application/transit+json; charset=utf-8"}}
 
-(->> request 
-     app 
-     :body
-     (m/decode muuntaja "application/transit+json"))
+(->> request app :body (m/decode muuntaja "application/transit+json"))
 ; {:ping #user.Ping{}}
 ```
 
