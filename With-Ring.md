@@ -42,7 +42,7 @@ As previous, but with custom Transit options and a standalone Muuntaja.
 (def read-handlers
   {"Ping" (transit/read-handler (partial map->Ping))})
 
-;; with Transit-options
+;; a configured Muuntaja instance
 (def muuntaja
   (m/create
     (update-in
