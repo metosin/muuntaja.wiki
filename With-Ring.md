@@ -41,7 +41,7 @@ As previous, but with custom Transit options and a standalone Muuntaja.
   {Ping (transit/write-handler (constantly "Ping") (constantly {}))})
 
 (def read-handlers
-  {"Ping" (transit/read-handler (partial map->Ping))})
+  {"Ping" (transit/read-handler map->Ping)})
 
 ;; a configured Muuntaja
 (def muuntaja
