@@ -9,6 +9,7 @@ Let's create a Ring application that can read and write JSON, EDN and Transit.
   {:status 200
    :body {:ping "pong"}})
 
+;; with defaults
 (def app (mw/wrap-format handler))
 
 (def request {:headers {"accept" "application/json"}})
@@ -35,14 +36,14 @@ As previous, but with custom Transit options and a standalone Muuntaja.
 ;; custom Record
 (defrecord Ping [])
 
-;; transit handlers
+;; custom transit handlers
 (def write-handlers
   {Ping (transit/write-handler (constantly "Ping") (constantly {}))})
 
 (def read-handlers
   {"Ping" (transit/read-handler (partial map->Ping))})
 
-;; a configured Muuntaja instance
+;; a configured Muuntaja
 (def muuntaja
   (m/create
     (update-in
@@ -66,6 +67,9 @@ As previous, but with custom Transit options and a standalone Muuntaja.
 ;  :muuntaja/format "application/transit+json",
 ;  :headers {"Content-Type" "application/transit+json; charset=utf-8"}}
 
+(->> request app :body slurp)
+; "[\"^ \",\"~:ping\",[\"~#Ping\",[\"^ \"]]]"
+
 (->> request app :body (m/decode muuntaja "application/transit+json"))
 ; {:ping #user.Ping{}}
 ```
@@ -74,9 +78,10 @@ As previous, but with custom Transit options and a standalone Muuntaja.
 
 Muuntaja doesn't catch formatting exceptions itself, but throws them instead. If you want to format those also, you need to split the `wrap-format` into parts.
 
+so this:
+
 ```clj
-(-> app
-    (mw/wrap-format muuntaja))
+(-> app (mw/wrap-format muuntaja))
 ```
 
 can be written as:
@@ -90,6 +95,22 @@ can be written as:
     ;; negotiate the request & response formats
     (mw/wrap-format-negotiate muuntaja))
 ```
-Now you can add your own exception-handling mw between the `wrap-format-request` and `wrap-format-response`. It sees the request exceptions and it's results are written with the response formatter.
+Now you can add your own exception-handling mw between the `wrap-format-request` and `wrap-format-response`. It sees the formatting exceptions and it's results are written with the response formatter.
 
-See example of real-life use from [compojure-api](https://github.com/metosin/compojure-api/blob/master/src/compojure/api/middleware.clj). It also uses the `mw/wrap-params` to merge the `:body-params` into `:params` to allow compojure destucturing syntax.
+Here's a "complete" stack:
+
+```clj
+(-> app
+    ;; support for `:params`
+    (mw/wrap-params)
+    ;; format the request
+    (mw/wrap-format-request muuntaja)
+    ;; catch exceptions
+    (mw/wrap-exceptions my-exception-handler)
+    ;; format the response
+    (mw/wrap-format-response muuntaja)
+    ;; negotiate the request & response formats
+    (mw/wrap-format-negotiate muuntaja))
+```
+
+See example of real-life use from [compojure-api](https://github.com/metosin/compojure-api/blob/master/src/compojure/api/middleware.clj). It also reads the `:produces` and `:consumes` from Muuntaja instance and passed them to [Swagger](swagger.io) docs. `:params`-support is needed to allow compojure destucturing syntax.
