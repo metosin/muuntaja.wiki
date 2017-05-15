@@ -60,10 +60,8 @@ Muuntaja:
 ![interceptor-perf-json-relative2](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json-relative.png)
 ![interceptor-perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/interceptors-perf-json.png)
 
-## Hand-crafted encoding
+## Custom encoding
 
-Enables best possible perf, if you need it. See https://github.com/metosin/muuntaja/wiki/Configuration#manual-encoding for details.
+Instead of using generic encoders, one can also do custom endocing for Records. This can yield better performance.
 
-## TODO
-
-* Muuntaja uses 3rd party libs for the actual encoding/decoding. We could go through these & PR if there are any big wins available.
+See https://github.com/metosin/muuntaja/wiki/Configuration#custom-encoding for details.

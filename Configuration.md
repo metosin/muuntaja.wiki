@@ -190,12 +190,12 @@ matching like in `ring-middleware-format`:
 ;; #muuntaja.core.FormatAndCharset{:format "application/json", :charset "utf-8"}
 ```
 
-### Manual encoding
+### Custom encoding
 
-Muuntaja supports manual encoding for Records. To support this, one has to create a custom Protocol with a 2-arity function of `data charset => byte-stream` and mount it to formatter under `:encode-protocol` with a vector of two, with the protocol and the function name as value:
+Muuntaja supports custom encoding for Records. To enable this, one has to create a custom Protocol with a 2-arity function of `data charset => byte-stream` and mount it to formatter under `:encode-protocol` with a vector containing the protocol and it's function:
 
 ```clj
-;; custom protocol to encode JSON manually
+;; custom protocol to encode JSON
 (defprotocol EncodeJson
   ;; the 2-arity callback
   (encode-json [this charset]))
