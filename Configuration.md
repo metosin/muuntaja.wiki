@@ -29,17 +29,13 @@ Muuntaja is data-driven, allowing [mostly](#evil-global-state) everything to be 
 
  :default-format "application/json"
  :formats {"application/json" {:decoder [formats/make-json-decoder {:key-fn true}]
-                               :encoder [formats/make-json-encoder]
-                               :encode-protocol [formats/EncodeJson formats/encode-json]}
+                               :encoder [formats/make-json-encoder]}
            "application/edn" {:decoder [formats/make-edn-decoder]
-                              :encoder [formats/make-edn-encoder]
-                              :encode-protocol [formats/EncodeEdn formats/encode-edn]}
+                              :encoder [formats/make-edn-encoder]}
            "application/transit+json" {:decoder [(partial formats/make-transit-decoder :json)]
-                                       :encoder [(partial formats/make-transit-encoder :json)]
-                                       :encode-protocol [formats/EncodeTransitJson formats/encode-transit-json]}
+                                       :encoder [(partial formats/make-transit-encoder :json)]}
            "application/transit+msgpack" {:decoder [(partial formats/make-transit-decoder :msgpack)]
-                                          :encoder [(partial formats/make-transit-encoder :msgpack)]
-                                          :encode-protocol [formats/EncodeTransitMessagePack formats/encode-transit-msgpack]}}}
+                                          :encoder [(partial formats/make-transit-encoder :msgpack)]}}}
 ```
 
 ## Custom options
@@ -194,6 +190,38 @@ matching like in `ring-middleware-format`:
 ;; #muuntaja.core.FormatAndCharset{:format "application/json", :charset "utf-8"}
 ```
 
+### Manual encoding
+
+Muuntaja supports manual encoding for Records. To support this, one has to create a custom Protocol with a 2-arity function of `data charset => byte-stream` and mount it to formatter under `:encode-protocol` with a vector of two, with the protocol and the function name as value:
+
+```clj
+;; custom protocol to encode JSON manually
+(defprotocol EncodeJson
+  ;; the 2-arity callback
+  (encode-json [this charset]))
+
+;; mount it to a formatter
+(def m
+  (muuntaja/create
+    (-> muuntaja/default-options
+        (assoc-in
+          [:formats "application/json" :encode-protocol]
+          [EncodeJson encode-json]))))
+
+;; custom record with hand-crafted JSON:
+(defrecord Hello []
+  EncodeJson
+  (encode-json [_ _]
+    (ByteArrayInputStream.
+      (.getBytes "{\"hello\":\"world\"}"))))
+
+
+(->> (->Hello)
+     (m/encode m "application/json")
+     (m/decode m "application/json"))
+; {:hello "world"}
+```
+
 ### Creating a new format
 
 See [[Creating new formats]].
@@ -204,4 +232,4 @@ Currently, both `cheshire` & `clojure-msgpack` allow new type encoders to be def
 
 TODO: Make all options explicit.
 
-* See: https://github.com/dakrone/cheshire/issues/77
+* See: https://github.com/dakrone/cheshire/issues/7
