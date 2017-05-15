@@ -217,8 +217,8 @@ Muuntaja supports manual encoding for Records. To support this, one has to creat
 
 
 (->> (->Hello)
-     (m/encode m "application/json")
-     (m/decode m "application/json"))
+     (muuntaja/encode m "application/json")
+     (muuntaja/decode m "application/json"))
 ; {:hello "world"}
 ```
 
