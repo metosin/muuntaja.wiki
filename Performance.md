@@ -23,10 +23,8 @@ The codebase contains the performance test, done using [Criterium](https://githu
 Muuntaja is tested against the current common ring-based formatters. It's fastest in [all tests](https://github.com/metosin/muuntaja/blob/master/test/muuntaja/core_perf_test.clj).
 
 * `[ring/ring-json "0.4.0"]` & `[ring-transit "0.1.6"]`
-  * provide ok performance by default, but only provide a single format. Stacking these separate middleware makes the pipeline slower.
-  * Muuntaja is 2x faster with <1K messages
-  * similar perf on large messages
-  * Muuntaja is 2-3x faster on all message sizes when `muuntaja.json` is used
+  * provide ok performance by default, but only provide a single format - Stacking these separate middleware makes the pipeline slower.
+  * Muuntaja is faster on small messages
 * `[ring-middleware-format "0.7.0"]`
   * has really bad defaults:
      * with 1K JSON, Muuntaja is 10-20x faster (depending on the JSON encoder used)
@@ -34,9 +32,8 @@ Muuntaja is tested against the current common ring-based formatters. It's fastes
   * with tuned r-m-f options
      * with <1K messages, Muuntaja is still much faster
      * similar perf on large messages
-     * Muuntaja is much faster on all message sizes when `muuntaja.json` is used
 
-writing directly to stream provides similar perf, and it's not on by default (waiting for Ring 1.6.0 to finalize).
+writing directly to stream provides similar perf, and it's not on by default.
 
 ### JSON
 ![perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-json-relative.png)
@@ -65,15 +62,7 @@ Muuntaja:
 
 ## Hand-crafted encoding
 
-To enable hand-crafted responses, encode `Records` that satisfy the `:encode-protocol` defined for the given format (in the options) and write the encoding function yourself.
-
-```clj
-(defrecord Hello [^String name]
-  json-format/EncodeJson
-  (encode-json [_ charset]
-    ;; provide a byte-stream with the charset
-    ))
-```
+Enables best possible perf, if you need it. See https://github.com/metosin/muuntaja/wiki/Configuration#manual-encoding for details.
 
 ## TODO
 
