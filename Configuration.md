@@ -63,6 +63,18 @@ Easiest way is to add a `:encoder-opts` key to the format with the options map a
 ;; "{\"KIKKA\":42}"
 ```
 
+### Setting Transit writers and readers
+
+```clj
+(def m
+  (muuntaja/create
+    (update-in
+      muuntaja/default-options
+      [:formats "application/transit+json"]
+      merge {:decoder-opts {:handlers transit-dates/readers}
+             :encoder-opts {:handlers transit-dates/writers}})))
+```
+
 ### Using only selected formats
 
 Supporting only `application/edn` and `application/transit+json` formats.
