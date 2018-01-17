@@ -5,14 +5,14 @@ Muuntaja has been built with performance in mind, while still doing mostly every
 * single middleware/interceptor for all formats (instead of stacked middleware)
 * avoid run-time regexps
 * avoid dynamic bindings
-* avoid Clojure destructuring
+* avoid Clojure (map) destructuring
 * (Java-backed) memoized content negotiation
-* use field access instead of hash-lookups
+* Protocols over Multimethods
+* Records over Maps
+* use field access instead of lookups
 * keep all core functions small enough to enable JVM Inlining
 * unroll generic functions (like `get-in`)
 * use streaming when possible
-
-Muuntaja also ships with a custom JSON encoder/decoder, directly on top of [Jackson Databind](https://github.com/FasterXML/jackson-databind), which is much faster than Cheshire, encoding is up to 4x faster. Not battle tested, so by default - Cheshire is used.
 
 The codebase contains the performance test, done using [Criterium](https://github.com/hugoduncan/criterium) under the `perf` Leiningen profile with a 2013 Mackbook pro.
 
@@ -22,18 +22,18 @@ The codebase contains the performance test, done using [Criterium](https://githu
 
 Muuntaja is tested against the current common ring-based formatters. It's fastest in [all tests](https://github.com/metosin/muuntaja/blob/master/test/muuntaja/core_perf_test.clj).
 
-* `[ring/ring-json "0.4.0"]` & `[ring-transit "0.1.6"]`
-  * provide ok performance by default, but only provide a single format - Stacking these separate middleware makes the pipeline slower.
-  * Muuntaja is faster on small messages
-* `[ring-middleware-format "0.7.0"]`
-  * has really bad defaults:
-     * with 1K JSON, Muuntaja is 10-20x faster (depending on the JSON encoder used)
-     * with 100k JSON, Muuntaja is still 2-4x faster
-  * with tuned r-m-f options
-     * with <1K messages, Muuntaja is still much faster
-     * similar perf on large messages
+### `[ring/ring-json "0.4.0"]` & `[ring-transit "0.1.6"]`
 
-writing directly to stream provides similar perf, and it's not on by default.
+* ok performance by default, but only provide a single format - Stacking these separate middleware makes the pipeline slower.
+
+### `[ring-middleware-format "0.7.0"]`
+
+* has really bad defaults:
+   * with 1K JSON, Muuntaja is 10-30x faster (depending on the JSON encoder used)
+   * with 100k JSON, Muuntaja is still 2-4x faster
+* with tuned r-m-f options
+   * with <1K messages, Muuntaja is still much faster
+   * similar perf on large messages
 
 ### JSON
 ![perf-json-relative](https://raw.githubusercontent.com/wiki/metosin/muuntaja/perf/perf-json-relative.png)
