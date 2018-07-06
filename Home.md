@@ -1,7 +1,3 @@
 Welcome to Muuntaja Wiki. Feel free to contribute.
 
-- [[Configuration]]
-- [[Creating new formats]]
-- [[Differences to existing formatters]]
-- [[Performance]]
-- [[With Ring]]
+* [Documentation on cljdoc](https://cljdoc.xyz/d/metosin/muuntaja/0.6.0-SNAPSHOT)
