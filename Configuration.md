@@ -1,1 +1,0 @@
-**The documentation that was on this page has been moved to [cljdoc](https://cljdoc.xyz/d/metosin/muuntaja/0.6.0-SNAPSHOT/doc/configuration)!**
